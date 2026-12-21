@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Dealership inquiry</title>
+<style>
+* {box-sizing:border-box}
+:root{--ink:#142c36;--muted:#546874;--line:#d7e1e4;--teal:#006857;--mint:#e2f5ec}
+body{font:15px/1.46 "Segoe UI",Arial,sans-serif;color:var(--ink);margin:0;background:#f2f6f7}
+.wrap{width:min(1190px,94%);margin:auto}
+header{background:#102c35;color:white}
+.bar,.brand,.status,.previewHead,.mode,.item,.row,.address,.dot{display:flex;align-items:center;gap:10px}
+.bar,.status,.row,.previewHead{justify-content:space-between}
+.bar{height:62px}.brand{font-size:18px;font-weight:650;letter-spacing:-.4px}
+.dot{font-size:13px;color:#d5e8e6}.dot.live{color:#ffe2ab}.dot.live:before{background:#f6bd65}.dot:before{content:"";border-radius:100%;width:8px;height:8px;background:#73e5bf}
+section{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 5px #0b344005}
+.entry{padding:20px 23px;margin:22px 0 17px}
+label{display:block;font-weight:650;font-size:16px;letter-spacing:-.2px}
+.address{margin:8px 0}
+main.idle{width:min(770px,94%);margin:clamp(45px,20vh,195px) auto}
+.idle .entry{padding:32px 35px}
+.idle label{font-size:24px;letter-spacing:-.6px}
+.idle .address{margin:15px 0 12px}
+.idle input,.idle .primary{min-height:50px}
+input,button{border:1px solid #bfced4;border-radius:8px;min-height:43px;padding:0 13px;background:#fff;color:var(--ink);font:inherit}
+button,summary{cursor:pointer}button{font-weight:600;white-space:nowrap}
+button:hover:not(:disabled){background:#edf5f3;border-color:#80b8ac}
+:focus-visible{outline:3px solid #46afcd;outline-offset:2px}
+button.primary{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--teal);color:white;border-color:var(--teal);padding:0 22px}
+button.primary:hover:not(:disabled){background:#005649}
+button:disabled{cursor:default}button.primary:disabled{background:#46766e}
+input{flex:1;min-width:0}
+.hint,small,footer{font-size:14px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:302px 1fr;gap:17px;align-items:start}
+.rail{padding:20px;min-width:0}.preview{min-width:0}#dealer{overflow-wrap:anywhere;font-weight:600;font-size:14px;margin-top:8px}#metrics:not(:empty){margin-top:8px}
+h1,h2,p{margin:0}
+h1{font-size:21px;margin:10px 0 5px;letter-spacing:-.4px;line-height:1.21}
+h2{font-size:15px}.mode{font-weight:650;text-transform:uppercase;font-size:11px;letter-spacing:1.3px;color:var(--muted)}
+#state{font-size:13px;font-weight:600;color:var(--teal);padding:3px 8px;border-radius:5px;background:var(--mint)}
+#state.warn{background:#fff2da;color:#835007}
+#reason{color:var(--muted);font-size:14px;overflow-wrap:anywhere;min-height:20px}
+#vehicle{font-size:14px;font-weight:600;margin-top:8px;overflow-wrap:anywhere}
+#stores{max-height:242px;overflow-y:auto;margin-top:12px}
+#stores:empty{display:none}
+#stores button{display:block;text-align:left;padding:8px 10px;width:100%;white-space:normal;font-size:14px;overflow-wrap:anywhere;margin:0 0 7px}
+#stores small{display:block;font-weight:400;font-size:12px;margin-top:3px}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+#steps{display:grid;gap:4px;margin-top:10px}
+.item{width:100%;text-align:left;font-size:14px;min-height:37px;border:1px solid transparent;border-radius:7px;padding:5px 8px;background:transparent;white-space:normal}
+.item.active{color:var(--teal);background:#e6f5f1;border-color:#bbdfd6}
+.num{border:1px solid var(--line);font-size:12px;border-radius:50%;width:23px;height:23px;text-align:center;line-height:21px;flex-shrink:0}
+.active .num{background:var(--teal);color:white;border-color:var(--teal)}
+#steps:empty:before{content:"No steps captured yet.";font-size:14px;color:var(--muted)}
+#metrics{display:flex;flex-direction:column;font-size:13px;gap:6px;color:var(--muted)}
+#metrics strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.preview{overflow:hidden}.previewHead{padding:15px 20px;border-bottom:1px solid var(--line)}
+#previewTitle{font-size:16px}
+#image{display:block;width:100%;cursor:zoom-in}
+#placeholder{min-height:365px;display:grid;place-items:center;padding:24px;text-align:center;background:linear-gradient(135deg,#f8fbfa,#fff)}
+#placeholder h2{font-size:21px;font-weight:600;letter-spacing:-.5px;margin-bottom:7px}
+#placeholder p{font-size:14px;max-width:350px;color:var(--muted)}
+details{border-top:1px solid var(--line);padding:13px 19px;font-size:14px}summary{font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6f7;padding:15px;border-radius:8px;font-size:13px}
+footer{text-align:center;margin:14px auto 24px}
+dialog{width:95%;max-width:1350px;background:#fff;border:0;border-radius:12px;padding:9px}dialog img{display:block;width:100%}dialog button{position:absolute;right:14px;top:14px}dialog::backdrop{background:#0f2539aa}
+[hidden]{display:none!important}
+@media(max-width:990px){.layout{grid-template-columns:250px 1fr}}
+@media(max-width:720px){
+  .bar{height:55px}.brand{font-size:16px;gap:6px}.dot{font-size:12px;gap:6px}
+  .layout{display:flex;flex-direction:column}.layout>*{width:100%}
+  .entry,.rail,.idle .entry{padding:16px}.idle label{font-size:21px}
+  .address{flex-wrap:wrap}.address>*{flex:1 1 100%;min-height:44px}
+  #steps{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#88f1c8"/><path d="m6 16 3-1 2-5h10l2 5 3 1v5H6z M9 15h14M10 18h1m10 0h1M9 21v2m14-2v2" stroke="#123843" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>Dealership inquiry</div>
+  <div class="dot" id="session">Connecting…</div>
+</div></header>
+<main class="wrap idle" id="app">
+<section class="entry">
+  <form id="address">
+    <label for="url">Dealership homepage</label>
+    <div class="address">
+      <input id="url" inputmode="url" spellcheck="false" required autocomplete="off" placeholder="Paste the homepage URL" aria-describedby="help">
+      <button id="inspect" class="primary" type="submit" disabled>
+        <span id="action">Inspect site</span>
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <p class="hint" id="help">Start the application with Python to connect the browser.</p>
+  </form>
+</section>
+<div class="layout" id="results" hidden>
+<section class="rail">
+<div aria-live="polite">
+  <div class="status"><span class="mode" id="mode">Inspection</span><span id="state">Running</span></div>
+  <h1 id="title"></h1>
+  <p id="reason"></p>
+  <p id="dealer"></p><p id="vehicle"></p>
+</div>
+<div id="metrics"></div><div id="stores"></div><hr>
+<h2>Steps</h2>
+<div id="steps"></div>
+</section>
+<section class="preview">
+<div class="previewHead"><h2 id="previewTitle">Page preview</h2><small id="position"></small></div>
+<div id="placeholder"><div>
+<h2 id="emptyTitle"></h2><p id="emptyHint"></p>
+</div></div>
+<img id="image" hidden alt="Captured browser step" tabindex="0" role="button" aria-label="Enlarge page preview">
+<details id="raw" hidden><summary>Technical details</summary><pre id="json"></pre></details>
+</section>
+</div><footer id="footer" hidden>Select a step to review its screenshot. Click the image to enlarge it.</footer>
+</main>
+<dialog id="zoom"><button onclick="by('zoom').close()">Close</button><img id="large" alt="Enlarged page preview"></dialog>
+<script>
+const by = id => document.getElementById(id);
+let frames = [], busy = false, live = false;
+function setup(approved){
+  live = approved;
+  by('session').textContent = live ? 'Live mode' : 'Read-only';
+  by('session').classList.toggle('live',live);
+  by('help').textContent = live
+    ? 'Sends one test inquiry for a new vehicle. Use only with an approved dealership.'
+    : 'Finds a new vehicle and its inquiry form. No contact details are entered or sent.';
+  by('url').focus();
+  enable(true);
+}
+function enable(active){
+  busy = !active;
+  by('inspect').disabled = busy || !by('url').value.trim();
+  by('action').textContent = busy ? 'Running…' : live ? 'Run inquiry' : 'Inspect site';
+  by('url').readOnly = busy;
+}
+function start(job){
+  if (busy) return;
+  by('app').classList.remove('idle');
+  by('results').hidden = false;
+  by('footer').hidden = true;
+  if(job.url) by('url').value = job.url;
+  enable(false);
+  by('mode').textContent = job.demo ? 'Local demo' : live ? 'Live inquiry' : 'Inspection';
+  by('state').className = '';
+  by('state').textContent = 'Running';
+  by('title').textContent = 'Checking the site';
+  by('reason').textContent = 'Opening the homepage…';
+  by('dealer').textContent = '';
+  by('stores').replaceChildren();
+  by('vehicle').textContent=''; by('metrics').replaceChildren();
+  by('steps').replaceChildren(); frames=[];
+  by('raw').open=false; by('raw').hidden=true; by('json').textContent='';
+  by('placeholder').hidden=false; by('image').hidden=true; by('image').removeAttribute('src');
+  by('large').removeAttribute('src'); by('previewTitle').textContent='Page preview';
+  by('position').textContent='In progress'; by('emptyTitle').textContent='Loading…';
+  by('emptyHint').textContent='The first screenshot will appear here.';
+  window.pending=job;
+}
+function showStep(i){
+  const frame=frames[i];
+  by('previewTitle').textContent=frame.label;
+  by('position').textContent=(i+1)+' of '+frames.length;
+  by('placeholder').hidden=!!frame.image;by('image').hidden=!frame.image;
+  if(frame.image) by('image').src='data:image/jpeg;base64,'+frame.image;
+  else {by('emptyTitle').textContent='Preview unavailable';by('emptyHint').textContent='See the technical details below.'}
+  [...by('steps').children].forEach((btn,n)=>{btn.classList.toggle('active',i===n);btn.setAttribute("aria-pressed",String(i===n))});
+}
+function addFrame(frame){
+  const index=frames.push(frame)-1, button=document.createElement('button'),num=document.createElement('span');
+  num.className='num';num.textContent=index+1;button.className='item';button.append(num,frame.label);
+  button.onclick=()=>showStep(index);by('steps').append(button);
+  by('reason').textContent=frame.label+' captured.';showStep(index);
+}
+function metric(label,val){
+  const row=document.createElement('div'), value=document.createElement('strong');
+  row.className='row'; value.textContent=val;row.append(label,value);by('metrics').append(row);
+}
+function showStores(stores){
+  by('title').textContent = 'Choose a dealership';
+  by('state').textContent = 'Directory';
+  by('reason').textContent = 'Select one of the '+stores.length+' stores below, then click '+(live ? 'Run inquiry' : 'Inspect site')+'. No inquiry has been sent.';
+  for (const store of stores){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = store.name;
+    const detail = document.createElement('small');
+    detail.textContent = [new URL(store.url).hostname,store.zip].filter(Boolean).join(' · ');
+    btn.append(detail);
+    btn.onclick = () => {
+      by('url').value = store.url;
+      enable(true);
+      by('url').focus();
+      by('reason').textContent = store.name+' selected. Click '+(live ? 'Run inquiry to send one approved test.' : 'Inspect site to check the form.');
+    };
+    by('stores').append(btn);
+  }
+}
+function finish(r){
+  const inspected = r.mode === 'inspect' && r.form_checks_passed && !r.attempted;
+  const titles = {CONFIRMED:'Inquiry confirmed', BLOCKED:'Website access restricted', NOT_SUBMITTED:'No inquiry sent',
+    REJECTED:'Inquiry rejected', UNCONFIRMED:'Confirmation unavailable'};
+  by('title').textContent = inspected ? 'Inquiry form found' : titles[r.outcome];
+  by('state').textContent = inspected ? 'Complete' : r.outcome.replaceAll('_',' ').toLowerCase();
+  by('state').className = inspected || r.outcome === 'CONFIRMED' ? '' : 'warn';
+  by('reason').textContent = r.reason;
+  if (r.mode === 'inspect' && r.form_found && !inspected) by('title').textContent='Form check stopped';
+  by('dealer').textContent = r.dealership || '';
+  by('vehicle').textContent = r.vehicle || '';
+  if(r.dealers?.length) showStores(r.dealers);
+  if(r.outcome==='BLOCKED'){
+    if(r.page_step) metric('Stopped at',r.page_step);
+    if(r.http_status && !r.post_status) metric('Website response','HTTP '+r.http_status);
+    if(!frames.at(-1)?.image){
+      by('emptyTitle').textContent=r.http_status ? 'HTTP '+r.http_status : 'Access restricted';
+      by('emptyHint').textContent=r.reason;
+    }
+  }
+  if(r.outcome==='UNCONFIRMED' && r.website_acknowledgment){
+    by('title').textContent='Acknowledgment shown';
+    by('state').textContent='Unverified';
+  }
+  if(r.network_error) metric('Browser error',r.network_error);
+  if(r.dealer_zip) metric('Dealer ZIP',r.dealer_zip);
+  if(r.vin) metric('VIN',r.vin);
+  if(r.elapsed_ms!=null) metric('Run time',(r.elapsed_ms/1000).toFixed(2)+' s');
+  if(r.post_status!=null) metric('Form response','HTTP '+r.post_status);
+  if(r.requests_received!=null) metric('Local requests',r.requests_received);
+  if(!frames.length){
+    by('emptyTitle').textContent = 'No page captured';
+    by('emptyHint').textContent = 'See the result details for more information.';
+    by('position').textContent = 'No preview';
+  }
+  by('footer').hidden = !frames.length;
+  by('raw').hidden = false;
+  by('json').textContent = JSON.stringify(r,null,2);
+  // A second Enter keypress must never replay the previous live submission.
+  if(live && r.attempted !== false) by('url').value = '';
+  enable(true);
+  by('url').focus();
+  by('url').select();
+}
+by('url').oninput = () => { if (!busy) enable(true) };
+by('address').onsubmit = e => {
+  e.preventDefault();
+  const url = by('url').value.trim();
+  if (url && !busy) start({url});
+};
+by('image').onclick=()=>{by('large').src=by('image').src;by('zoom').showModal()};
+by('image').onkeydown=e=>{if(e.key==='Enter') by('image').click()};
+</script>
+</body>
+</html>
